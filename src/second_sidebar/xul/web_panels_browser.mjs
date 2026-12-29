@@ -72,6 +72,15 @@ export class WebPanelsBrowser extends Browser {
       this.#hackSessionStore();
       this.#hackCloseWindowCommand();
       this.initialized = true;
+      try {
+        UrlbarInputPatcher.enableNavigation(this.window.raw);
+      } catch (error) {
+        // Keep the toolbar hidden if Firefox changes its URL bar internals.
+        console.error(
+          "Second Sidebar could not initialize panel navigation",
+          error,
+        );
+      }
       console.log(`${this.window.name}: web panels browser initialized`);
     }
   }
@@ -177,7 +186,7 @@ export class WebPanelsBrowser extends Browser {
     PopupNotificationsPatcher.patch();
 
     // Patch #urlbar-input
-    UrlbarInputPatcher.patch();
+    UrlbarInputPatcher.patch(this.window.raw);
   }
 
   #listenToFirstDialogAndClose() {

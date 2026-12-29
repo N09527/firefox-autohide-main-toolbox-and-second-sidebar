@@ -8,133 +8,175 @@ See the above repository for updates as well as full license text. */
  * to true
  */
 
-:root{
-  --uc-navbar-transform: -40px;
-  --uc-autohide-toolbar-delay: 1.8s;
-  --uc-autohide-toolbar-duration: 400ms;
-}
-:root[uidensity="compact"]{ --uc-navbar-transform: -34px }
-
-#navigator-toolbox > div{ display: contents; }
-:root[sessionrestored] :where(#nav-bar,#PersonalToolbar,#tab-notification-deck,.global-notificationbox,#notifications-toolbar){
-  transform: translateY(var(--uc-navbar-transform))
-}
-:root:is([customizing],[chromehidden*="toolbar"]) :where(#nav-bar,#PersonalToolbar,#tab-notification-deck,.global-notificationbox,#notifications-toolbar){
-  transform: none !important;
-  opacity: 1 !important;
-}
-
-#nav-bar:not([customizing]){
-  opacity: 0;
-  transition:  transform var(--uc-autohide-toolbar-duration) ease var(--uc-autohide-toolbar-delay), opacity var(--uc-autohide-toolbar-duration) ease var(--uc-autohide-toolbar-delay) !important;
-  position: relative;
-  z-index: 2;
-}
-
-#navigator-toolbox,
-#sidebar-box,
-#sidebar-main,
-#sidebar-splitter,
-#tabbrowser-tabbox{
-  z-index: auto !important;
-}
-/* Show when toolbox is focused, like when urlbar has received focus */
-#navigator-toolbox:focus-within > .browser-toolbar{
-  transform: translateY(0);
-  opacity: 1;
-  transition-duration: var(--uc-autohide-toolbar-duration), var(--uc-autohide-toolbar-duration) !important;
-  transition-delay: 0s !important;
-}
-/* Show when toolbox is hovered */
-.browser-titlebar:hover ~ :is(#nav-bar,#PersonalToolbar),
-#nav-bar:hover,
-#nav-bar:hover + #PersonalToolbar{
-  transform: translateY(0);
-  opacity: 1;
-  transition-duration: var(--uc-autohide-toolbar-duration), var(--uc-autohide-toolbar-duration) !important;
-  transition-delay: 0s !important;
-}
-/* Using :popover-open here seems weird, but before bug 2022527 Firefox used to make the :popover "always-open" as a hacky workaround for another issue.
- But now that the hack was removed, we don't want to apply these rules anymore. */
-:root[sessionrestored] :is(.urlbar:popover-open,#urlbar:popover-open){
-  opacity: 0;
-  pointer-events: none;
-  transition: transform var(--uc-autohide-toolbar-duration) ease var(--uc-autohide-toolbar-delay), opacity var(--uc-autohide-toolbar-duration) ease var(--uc-autohide-toolbar-delay);
-  transform: translateY(var(--uc-navbar-transform));
-}
-:root[customizing] #nav-bar :is(#urlbar:popover-open,#searchbar-new:popover-open),
-#mainPopupSet:has(> [panelopen]:not(#ask-chat-shortcuts,#selection-shortcut-action-panel,#chat-shortcuts-options-panel,#tab-preview-panel)) ~ toolbox :is(.urlbar:popover-open,#urlbar:popover-open),
-.browser-titlebar:is(:hover,:focus-within) ~ #nav-bar :is(.urlbar:popover-open,#urlbar:popover-open),
-#nav-bar:is(:hover,:focus-within) :is(.urlbar:popover-open,#urlbar:popover-open),
-#nav-bar #searchbar-new:popover-open:is([focused],[open]),
-#urlbar-container > #urlbar:popover-open:is([focused],[open]){
-  opacity: 1;
-  pointer-events: auto;
-  transition-delay: 0ms;
-  transform: translateY(0);
-}
-:where(:root[sessionrestored]) #nav-bar #searchbar-new:popover-open:is([focused],[open]),
-:where(:root[sessionrestored]) #urlbar-container > #urlbar:popover-open:is([focused],[open]){
- transition-duration: 100ms; /* Faster when focused */
-}
-/* This ruleset is separate, because not having :has support breaks other selectors as well */
-#mainPopupSet:has(> [panelopen]:not(#ask-chat-shortcuts,#selection-shortcut-action-panel,#chat-shortcuts-options-panel,#tab-preview-panel)) ~ #navigator-toolbox > .browser-toolbar{
-  transition-delay: 33ms !important;
-  transform: translateY(0);
-  opacity: 1;
-}
-/* If tabs are in sidebar then nav-bar doesn't normally have its own background - so we nee to add it back */
-#nav-bar.browser-titlebar + #PersonalToolbar,
-#nav-bar.browser-titlebar{
-  background: inherit;
-  background-color: var(--toolbox-background-color,var(--toolbox-bgcolor)) !important;
-  background-image: var(--lwt-additional-images);
-  background-repeat: var(--lwt-background-tiling);
-  background-position: var(--lwt-background-alignment);
-}
-#navigator-toolbox:hover > #nav-bar.browser-titlebar + #PersonalToolbar{
-  background-position-y: -40px;
-  transition: background-position-y
-}
-#toolbar-menubar:not([autohide="true"],[autohide=""]) ~ #nav-bar.browser-titlebar{
-  background-position-y: -28px; /* best guess, could vary */
-  border-top: none !important;
-  + #PersonalToolbar{
-    background-position-y: -28px;
+/* 第二側欄也是 Firefox 視窗。只在一般視窗套用整組自動隱藏規則，
+   包括網址列彈出層及 #browser 的負邊距。 */
+@scope (:root:not(.sb2-webpanels-window)) {
+  :scope{
+    --uc-navbar-transform: -40px;
+    --uc-autohide-toolbar-delay: 1.8s;
+    --uc-autohide-toolbar-duration: 400ms;
   }
-}
+  :scope[uidensity="compact"]{ --uc-navbar-transform: -34px }
 
-/* Bookmarks toolbar needs so extra rules */
-#PersonalToolbar{ transition: transform var(--uc-autohide-toolbar-duration) ease var(--uc-autohide-toolbar-delay) !important; position: relative; z-index: 1 }
+  #navigator-toolbox > div{ display: contents; }
+  :scope[sessionrestored]:not([mini-window]) :where(#nav-bar,#PersonalToolbar,#tab-notification-deck,.global-notificationbox,#notifications-toolbar){
+    transform: translateY(var(--uc-navbar-transform))
+  }
+  :scope:is([customizing],[chromehidden*="toolbar"]) :where(#nav-bar,#PersonalToolbar,#tab-notification-deck,.global-notificationbox,#notifications-toolbar){
+    transform: none !important;
+    opacity: 1 !important;
+  }
 
-/* Move up the content view */
-:root[sessionrestored]:not([chromehidden~="toolbar"]) > body > #browser{
-  margin-top: var(--uc-navbar-transform);
-}
-@media -moz-pref("browser.fullscreen.autohide"){
-  :root[sessionrestored][sizemode="fullscreen"] > body > #browser{
-    margin-top: revert;
-  }
-}
-/* Compatiblity rules for tabs_on_bottom_v2.css */
-@media -moz-pref("userchrome.autohide-main-toolbar.tabs-on-bottom-patch.enabled"){
-  #nav-bar{
-    margin-bottom: var(--uc-navbar-transform);
-  }
-  #TabsToolbar:not([customizing]){
-    transition:  transform var(--uc-autohide-toolbar-duration) ease var(--uc-autohide-toolbar-delay) !important;
+  :scope:not([mini-window]) #nav-bar:not([customizing]){
+    opacity: 0;
+    transition: transform var(--uc-autohide-toolbar-duration) ease var(--uc-autohide-toolbar-delay), opacity var(--uc-autohide-toolbar-duration) ease var(--uc-autohide-toolbar-delay) !important;
     position: relative;
-    z-index: 1;
-    background: inherit !important;
+    z-index: 2;
   }
-  #mainPopupSet:has(> [panelopen]:not(#ask-chat-shortcuts,#selection-shortcut-action-panel,#chat-shortcuts-options-panel,#tab-preview-panel)) ~ #navigator-toolbox > #TabsToolbar,
-  #navigator-toolbox:is(:hover,:focus-within) > #TabsToolbar{
-    transform: translateY(calc(var(--uc-navbar-transform) * -1)) !important;
+  :scope:not([mini-window]) #navigator-toolbox[tabs-hidden] > #TabsToolbar{
+    position: relative;
+    z-index: 2;
+  }
+  :scope:not([mini-window]) #navigator-toolbox[tabs-hidden] > #TabsToolbar::before{
+    display: flex;
+    position: absolute;
+    height: 4px;
+    width: 100vw;
+    content: "";
+    visibility: visible;
+  }
+  #toolbar-menubar:not([autohide]) + #TabsToolbar::before{
+    display: none;
+  }
+  #navigator-toolbox,
+  #sidebar-box,
+  #sidebar-main,
+  #sidebar-splitter,
+  #tabbrowser-tabbox{
+    z-index: auto !important;
+    :scope[mini-window] &{
+      z-index: revert-rule !important;
+    }
+  }
+  /* Show when toolbox is focused, like when urlbar has received focus */
+  :scope:not([mini-window]) #navigator-toolbox:focus-within > .browser-toolbar{
+    transform: translateY(0);
+    opacity: 1;
     transition-duration: var(--uc-autohide-toolbar-duration), var(--uc-autohide-toolbar-duration) !important;
     transition-delay: 0s !important;
   }
-  :root[sessionrestored][sizemode] > body > #browser{
-    margin-top: revert;
+  /* Show when toolbox is hovered */
+  :scope:not([mini-window]) .browser-titlebar:hover ~ :is(#nav-bar,#PersonalToolbar),
+  :scope:not([mini-window]) #nav-bar:hover,
+  :scope:not([mini-window]) #nav-bar:hover + #PersonalToolbar{
+    transform: translateY(0);
+    opacity: 1;
+    transition-duration: var(--uc-autohide-toolbar-duration), var(--uc-autohide-toolbar-duration) !important;
+    transition-delay: 0s !important;
+  }
+  /* Using :popover-open here seems weird, but before bug 2022527 Firefox used to make the :popover "always-open" as a hacky workaround for another issue.
+   But now that the hack was removed, we don't want to apply these rules anymore. */
+  :scope[sessionrestored]:not([mini-window]) :is(.urlbar:popover-open,#urlbar:popover-open){
+    opacity: 0;
+    pointer-events: none;
+    transition: transform var(--uc-autohide-toolbar-duration) ease var(--uc-autohide-toolbar-delay), opacity var(--uc-autohide-toolbar-duration) ease var(--uc-autohide-toolbar-delay);
+    transform: translateY(var(--uc-navbar-transform));
+  }
+  :scope[customizing]:not([mini-window]) #nav-bar :is(#urlbar:popover-open,#searchbar-new:popover-open),
+  :scope:not([mini-window]) #mainPopupSet:has(> [panelopen]:not(#ask-chat-shortcuts,#selection-shortcut-action-panel,#chat-shortcuts-options-panel,#tab-preview-panel)) ~ toolbox :is(.urlbar:popover-open,#urlbar:popover-open),
+  :where(:scope:not([mini-window])) .browser-titlebar:is(:hover,:focus-within) ~ #nav-bar :is(.urlbar:popover-open,#urlbar:popover-open),
+  :where(:scope:not([mini-window])) #nav-bar:is(:hover,:focus-within) :is(.urlbar:popover-open,#urlbar:popover-open),
+  :where(:scope:not([mini-window])) #nav-bar #searchbar-new:popover-open:is([focused],[open]),
+  :where(:scope:not([mini-window])) #urlbar-container > #urlbar:popover-open:is([focused],[open]){
+    opacity: 1;
+    pointer-events: auto;
+    transition-delay: 0ms;
+    transform: translateY(0);
+  }
+  :where(:scope[sessionrestored]:not([mini-window])) #nav-bar #searchbar-new:popover-open:is([focused],[open]),
+  :where(:scope[sessionrestored]:not([mini-window])) #urlbar-container > #urlbar:popover-open:is([focused],[open]){
+   transition-duration: 100ms; /* Faster when focused */
+  }
+  /* This ruleset is separate, because not having :has support breaks other selectors as well */
+  :scope:not([mini-window]) #mainPopupSet:has(> [panelopen]:not(#ask-chat-shortcuts,#selection-shortcut-action-panel,#chat-shortcuts-options-panel,#tab-preview-panel)) ~ #navigator-toolbox > .browser-toolbar{
+    transition-delay: 33ms !important;
+    transform: translateY(0);
+    opacity: 1;
+  }
+  #navigator-toolbox{
+    --uc-bg-base-y: var(--uc-navbar-transform);
+    --uc-bg-y: var(--uc-bg-base-y);
+    &[tabs-hidden]{
+      --uc-bg-base-y: 0px;
+    }
+    > #toolbar-menubar:not([autohide="true"],[autohide=""]) ~ :is(#nav-bar,#PersonalToolbar){
+      --uc-bg-y: calc(var(--uc-bg-base-y) - 28px);
+    }
+  }
+  :scope:not([mini-window]) #nav-bar,
+  :scope:not([mini-window]) #PersonalToolbar{
+    background-color: var(--toolbox-background-color,var(--toolbox-bgcolor)) !important;
+    background-image: image(var(--toolbar-background-color)), var(--toolbox-background-image) !important;
+    background-repeat: no-repeat, repeat-y;
+    background-position: 0 0, var(--toolbox-background-position);
+    background-position-y: 0, var(--uc-bg-y), var(--uc-bg-y), var(--uc-bg-y);
+    background-size: cover,var(--toolbox-background-size),var(--toolbox-background-size),var(--toolbox-background-size);
+  }
+  #nav-bar.browser-titlebar{
+    --toolbar-background-color: transparent;
+    + #PersonalToolbar{
+      --toolbar-background-color: transparent;
+    }
+  }
+
+  /* Bookmarks toolbar needs so extra rules */
+
+  :scope:not([mini-window]) #PersonalToolbar{
+    transition: transform var(--uc-autohide-toolbar-duration) ease var(--uc-autohide-toolbar-delay) !important;
+    transition-property: transform, background-position-y !important;
+    position: relative;
+    z-index: 1
+  }
+
+  :scope:not([mini-window]) #navigator-toolbox:focus-within > #PersonalToolbar,
+  :scope:not([mini-window]) #nav-bar:hover + #PersonalToolbar,
+  :scope:not([mini-window]) .browser-titlebar:hover ~ #PersonalToolbar{
+    background-position-y: 0, calc(var(--uc-bg-y) + var(--uc-navbar-transform)), calc(var(--uc-bg-y) + var(--uc-navbar-transform)), calc(var(--uc-bg-y) + var(--uc-navbar-transform));
+    transition-delay: 0ms;
+  }
+  :scope:not([mini-window]) #toolbar-menubar:not([autohide="true"],[autohide=""]) ~ #nav-bar.browser-titlebar{
+    border-top: none !important;
+  }
+
+  /* Move up the content view */
+  :scope[sessionrestored]:not([chromehidden~="toolbar"],[mini-window]) > body > #browser{
+    margin-top: var(--uc-navbar-transform);
+  }
+  @media -moz-pref("browser.fullscreen.autohide"){
+    :scope[sessionrestored][sizemode="fullscreen"] > body > #browser{
+      margin-top: revert;
+    }
+  }
+  /* Compatiblity rules for tabs_on_bottom_v2.css */
+  @media -moz-pref("userchrome.autohide-main-toolbar.tabs-on-bottom-patch.enabled"){
+    :where(:scope:not([mini-window])) #nav-bar{
+      margin-bottom: var(--uc-navbar-transform);
+    }
+    :where(:scope:not([mini-window])) #TabsToolbar:not([customizing]){
+      transition:  transform var(--uc-autohide-toolbar-duration) ease var(--uc-autohide-toolbar-delay) !important;
+      position: relative;
+      z-index: 1;
+      background: inherit !important;
+    }
+    :where(:scope:not([mini-window])) #mainPopupSet:has(> [panelopen]:not(#ask-chat-shortcuts,#selection-shortcut-action-panel,#chat-shortcuts-options-panel,#tab-preview-panel)) ~ #navigator-toolbox > #TabsToolbar,
+    :where(:scope:not([mini-window])) #navigator-toolbox:is(:hover,:focus-within) > #TabsToolbar{
+      transform: translateY(calc(var(--uc-navbar-transform) * -1)) !important;
+      transition-duration: var(--uc-autohide-toolbar-duration), var(--uc-autohide-toolbar-duration) !important;
+      transition-delay: 0s !important;
+    }
+    :scope[sessionrestored][sizemode] > body > #browser{
+      margin-top: revert;
+    }
   }
 }
 
@@ -242,4 +284,109 @@ See the above repository for updates as well as full license text. */
   /* （選用）選單、面板本身的外框（Nova 是 24px）。
      也想改的話，把下一行前後的註解符號拿掉 */
   /* --popup-border-radius: var(--uc-radius) !important; */
+}
+
+/* Second Sidebar 的內嵌視窗
+   等 Second Sidebar 將網址列連到目前面板後，才顯示 Firefox 的導覽列。 */
+:root.sb2-webpanels-window[sb2-navbar-ready] {
+  #navigator-toolbox {
+    display: flex !important;
+  }
+
+  /* 面板已有自己的標題、釘選和關閉按鈕。 */
+  #toolbar-menubar,
+  #TabsToolbar,
+  #PersonalToolbar,
+  #nav-bar > .titlebar-buttonbox-container,
+  #nav-bar > .titlebar-spacer,
+  #nav-bar #sidebar-button,
+  #nav-bar toolbarspring {
+    display: none !important;
+  }
+
+  #nav-bar {
+    -moz-window-dragging: no-drag;
+  }
+
+  #urlbar-container {
+    flex-shrink: 1 !important;
+    min-width: min(180px, 50vw) !important;
+  }
+
+  /* 部分版本在內嵌視窗無法啟用原生網址列，改用簡易網址欄。 */
+  #urlbar-container:has(> #sb2-panel-url) > #urlbar {
+    display: none !important;
+  }
+  #nav-bar:has(#sb2-panel-url) :is(#back-button, #forward-button, #stop-reload-button) {
+    display: none !important;
+  }
+  #sb2-panel-url {
+    flex: 1;
+    min-width: 0;
+    box-sizing: border-box;
+    height: 28px;
+    padding-inline: 8px;
+    border: 1px solid var(--toolbar-field-border-color, transparent);
+    border-radius: 10px;
+    background-color: var(--toolbar-field-background-color, Field);
+    color: var(--toolbar-field-text-color, var(--toolbar-field-color, FieldText));
+    font: inherit;
+    direction: ltr;
+  }
+  #sb2-panel-url:focus {
+    outline: 2px solid var(--focus-outline-color, Highlight);
+    outline-offset: -1px;
+  }
+
+  /* 窄面板沿用上方 Second Sidebar 的上一頁、下一頁與重新載入按鈕。 */
+  @media (width < 410px) {
+    #nav-bar :is(#back-button, #forward-button, #stop-reload-button) {
+      display: none !important;
+    }
+  }
+
+  @media (width < 300px) {
+    #nav-bar {
+      --toolbarbutton-inner-padding: 4px;
+      --toolbarbutton-padding-inner: 4px;
+      --toolbarbutton-padding-outer: 1px;
+    }
+  }
+}
+
+/* 極窄面板縮小按鈕間距，避免標題將釘選和關閉按鈕擠出畫面。 */
+#sb2-toolbar {
+  container: sb2-toolbar / inline-size;
+}
+@container sb2-toolbar (width < 310px) {
+  #sb2-toolbar-title-wrapper {
+    min-width: 0 !important;
+    padding-inline: 0 !important;
+  }
+  .sb2-toolbar-button {
+    --toolbarbutton-inner-padding: 4px;
+    --toolbarbutton-padding-inner: 4px;
+    padding-inline: 0 !important;
+  }
+}
+
+/* Nova 可能只提供半透明的工具列顏色。由下往上疊上系統底色、
+   Firefox 視窗底色與工具列底色，保留佈景顏色且不透出後方網頁。 */
+@media -moz-pref("browser.nova.enabled") {
+  #sb2-main,
+  #sb2-box,
+  #sb2-toolbar,
+  :root.sb2-webpanels-window[sb2-navbar-ready] #nav-bar {
+    --uc-sb2-toolbar: var(--toolbar-background-color, var(--toolbar-bgcolor, transparent));
+    --uc-sb2-frame: var(--toolbox-background-color, var(--toolbox-bgcolor, transparent));
+
+    /* 原生佈景的 -moz-headerbar 在 userChrome.css 中不一定能解析。 */
+    @media (-moz-native-theme), (forced-colors) {
+      --uc-sb2-frame: transparent;
+    }
+
+    background-color: Canvas !important;
+    background-image: image(var(--uc-sb2-toolbar)), image(var(--uc-sb2-frame)) !important;
+    color: var(--toolbar-text-color, var(--toolbar-color, CanvasText)) !important;
+  }
 }

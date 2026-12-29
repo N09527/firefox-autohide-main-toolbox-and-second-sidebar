@@ -5,7 +5,7 @@
 Second Sidebar is a privileged Firefox userChrome.js script loaded through
 fx-autoconfig. It adds a second sidebar and web panels to Firefox's browser UI.
 It is not a WebExtension or a Node.js/web application: there is no manifest,
-bundler, development server, or build step. Deploy the contents of `src/` as-is.
+bundler, development server, or build step. Use `install.command` to install the contents of `chrome/` into a prepared Firefox profile.
 
 Read `README.md` for features and installation, and the relevant implementation
 before changing behavior. Follow applicable user-level agent instructions;
@@ -13,11 +13,11 @@ keep machine-specific subagent configuration outside this repository.
 
 ## Code map
 
-All paths below are relative to `src/second_sidebar/`, except the entry point.
+All paths below are relative to `chrome/JS/second_sidebar/`, except the entry point.
 
 | Location                                       | Responsibility                                                                            |
 | ---------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `src/second_sidebar.uc.mjs`                    | Waits for Firefox startup, skips nested panel windows, injects and decorates the sidebar. |
+| `chrome/JS/second_sidebar.uc.mjs`              | Waits for Firefox startup, skips nested panel windows, injects and decorates the sidebar. |
 | `sidebar_injector.mjs`                         | Loads settings/state, creates elements and controllers, then applies settings/state.      |
 | `sidebar_elements.mjs`, `browser_elements.mjs` | Sidebar element registry and access to existing Firefox chrome elements.                  |
 | `sidebar_controllers.mjs`                      | Creates and connects controllers in dependency order.                                     |
@@ -54,12 +54,12 @@ All paths below are relative to `src/second_sidebar/`, except the entry point.
 - Update the README when user-visible features or installation steps change.
   Keep edits focused; avoid unrelated formatting or framework/toolchain changes.
 - Before tagging a release, set `SIDEBAR_VERSION` in
-  `src/second_sidebar/xul/sidebar_main_popup_settings.mjs` to the release number
+  `chrome/JS/second_sidebar/xul/sidebar_main_popup_settings.mjs` to the release number
   without the `v` prefix. Use a `-dev` suffix for the next version after the release.
 
 ## Changing settings
 
-Follow an existing setting through these files under `src/second_sidebar/`:
+Follow an existing setting through these files under `chrome/JS/second_sidebar/`:
 
 - Sidebar: `xul/sidebar_main_popup_settings.mjs` →
   `controllers/sidebar_main_settings.mjs` → `controllers/events.mjs` → the
@@ -121,7 +121,7 @@ Run the checks relevant to changed files:
 
 ```sh
 npx eslint .
-npx prettier --check "src/**/*.mjs" "*.mjs" "*.md" ".github/workflows/*.yml"
+npx prettier --check "chrome/JS/**/*.mjs" "*.mjs" "*.md" ".github/workflows/*.yml"
 git diff --check
 ```
 
@@ -139,9 +139,8 @@ Node syntax checks and lint cannot validate privileged Firefox APIs or XUL UI.
 
 ## Firefox validation
 
-Use a dedicated test profile with fx-autoconfig. Follow the README: copy
-`src/second_sidebar.uc.mjs` and `src/second_sidebar/` into the profile's
-`chrome/JS/`, enable `toolkit.legacyUserProfileCustomizations.stylesheets` and
+Use a dedicated test profile with fx-autoconfig. Follow the README to install
+the scripts and both CSS files from `chrome/`. Enable `toolkit.legacyUserProfileCustomizations.stylesheets` and
 `dom.allow_scripts_to_close_windows`, clear the startup cache as documented by
 fx-autoconfig, then restart Firefox. Do not assume a page reload reloads modules.
 

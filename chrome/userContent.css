@@ -1,0 +1,25 @@
+/* =========================================================
+   Firefox 內建頁面（網址 about: 開頭，例如設定、疑難排解資訊）
+   圓角：把 Nova 改成膠囊形的元素，改回方形帶圓角
+   - 只套用在 about: 頁面，不影響一般網站
+   - --uc-radius 建議跟 userChrome.css 設一樣的數字
+   ========================================================= */
+
+@-moz-document url-prefix("about:") {
+  :root {
+    --uc-radius: 8px;
+
+    /* 一般按鈕、下拉選單 */
+    --button-border-radius: var(--uc-radius) !important;
+
+    /* 搜尋框 */
+    --input-search-border-radius: var(--uc-radius) !important;
+
+    /* 頁面上的選單每一列的反白底色 */
+    --panel-menuitem-border-radius: var(--uc-radius) !important;
+
+    /* （選用）彈出選單、面板本身的外框（Nova 是 24px）。
+       也想改的話，把下一行前後的註解符號拿掉 */
+    /* --popup-border-radius: var(--uc-radius) !important; */
+  }
+}
